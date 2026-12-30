@@ -16,6 +16,8 @@ const ERROS: Record<string, string> = {
   metodo_invalido: 'Escolha Pix ou cartão.',
   em_analise: 'Sua inscrição ainda está em análise. Para cancelar agora, fale com a gente no WhatsApp.',
   ja_aconteceu: 'Essa oficina já começou.',
+  'Error sending': 'Não conseguimos enviar o e-mail de confirmação. Avise a equipe pelo WhatsApp.',
+  'rate limit': 'Muitas tentativas. Espere alguns minutos e tente de novo.',
   'Invalid login credentials': 'E-mail ou senha incorretos.',
   'Email not confirmed': 'Confirme seu e-mail pelo link que enviamos.',
 };

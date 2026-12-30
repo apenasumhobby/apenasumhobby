@@ -59,7 +59,7 @@ export default function Inicio({ v }: { v: V }) {
                   </span>
                 </div>
                 <p>
-                  {v.jaVao}{" vagas já preenchidas no Vision Board"}
+                  {v.jaVao}{" vagas já preenchidas · "}{v.nomeVb}
                 </p>
               </div>
             </div>
@@ -451,7 +451,7 @@ export default function Inicio({ v }: { v: V }) {
                   {"Onde e que horas acontece?"}
                 </summary>
                 <p>
-                  {"O Vision Board é no sábado, 09/01/2027, no Luzeiros Cultura e Arte: Av. Eduardo Ribeiro, 654, 6º andar, em Manaus. Há dois turnos, das 9h às 12h e das 14h às 17h, com 15 vagas cada."}
+                  {v.faqOnde}
                 </p>
               </details>
               <details>
@@ -462,7 +462,7 @@ export default function Inicio({ v }: { v: V }) {
                   {"Preciso levar algum material?"}
                 </summary>
                 <p>
-                  {"No Vision Board, não: os materiais estão inclusos, além do momento com psicóloga e de um voucher de R$ 30 para alimentação. Cada oficina informa o que inclui."}
+                  {v.faqMaterial}
                 </p>
               </details>
             </div>
@@ -489,7 +489,7 @@ export default function Inicio({ v }: { v: V }) {
                   {"Quanto custa e como pago?"}
                 </summary>
                 <p>
-                  {"R$ 130 na primeira vez e R$ 110 para quem já participou. Pague por Pix ou cartão e envie o comprovante pelo site. A vaga é confirmada depois que a equipe confere."}
+                  {v.faqPreco}
                 </p>
               </details>
               <details>

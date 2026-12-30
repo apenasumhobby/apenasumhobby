@@ -93,7 +93,7 @@ export default function Perfil({ v, u }: { v: V; u: NonNullable<Dados['usuaria']
                   <p>
                     {v.quandoVb}{" · "}{v.horario}
                     <br />
-                    {"Luzeiros Cultura e Arte, 6º andar"}
+                    {v.ondeVb}
                   </p>
                   {v.temInscricao ? (<>
                     <div className="etapas">
@@ -115,7 +115,7 @@ export default function Perfil({ v, u }: { v: V; u: NonNullable<Dados['usuaria']
                         {"Adicionar à agenda"}
                       </a>
                     </>) : null}
-                    <a className="atalho" href="https://www.google.com/maps/search/?api=1&query=Luzeiros+Cultura+e+Arte+Av+Eduardo+Ribeiro+654+Manaus" target="_blank" rel="noopener">
+                    <a className="atalho" href={v.mapsVb} target="_blank" rel="noopener">
                       {"Como chegar"}
                     </a>
                     {v.podeCancelar ? (<>

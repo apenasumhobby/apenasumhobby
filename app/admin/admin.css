@@ -64,3 +64,6 @@ a.mini{text-decoration:none}a.chofi{text-decoration:none;box-sizing:border-box}
 .app textarea{font:400 15px 'Instrument Sans Variable',sans-serif;color:#3D2010;padding:8px 12px;border-radius:10px;border:1.5px solid #8A715F;box-sizing:border-box;width:100%}
 .app form{margin:0;display:contents}.app form.campos{display:flex;flex-direction:column;gap:14px}
 .app .fotinha{width:88px;height:96px;border-radius:99px 99px 14px 14px;object-fit:cover}
+.app input[type=time],.app input[type=url]{font:400 15px 'Instrument Sans Variable',sans-serif;color:#3D2010;min-height:44px;padding:6px 12px;border-radius:10px;border:1.5px solid #8A715F;background:#fff;box-sizing:border-box;width:100%}
+.app input[readonly]{background:#F0E9DD}
+.app fieldset{border:1px solid #E2D6C6;border-radius:12px;padding:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;min-width:0;margin:0}.app legend{font-weight:700;padding:0 6px}

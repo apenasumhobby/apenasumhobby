@@ -42,10 +42,10 @@ export default async function Cupons({ searchParams }: { searchParams: Promise<{
             <label>Limite de usos (0 = sem limite)<input name="limite_usos" type="number" min="0" defaultValue={c?.limite_usos ?? 0} /></label>
             <label>Vale a partir de<input name="inicio" type="date" defaultValue={c?.inicio ?? ''} /></label>
             <label>Válido até<input name="fim" type="date" defaultValue={c?.fim ?? ''} /></label>
-            {!c && <>
-              <label>Só para estas pessoas (e-mail ou WhatsApp com DDD, um por linha)<textarea name="convidadas" rows={5} /></label>
-              <label className="check"><input type="checkbox" name="reserva_previa" />São reservas feitas antes do site (a vaga já está contada)</label>
-            </>}
+            <>
+              <label>Só para estas pessoas (e-mail ou WhatsApp com DDD, um por linha)<textarea name="convidadas" rows={5} defaultValue={c?.cupom_convidadas.map((g: { contato: string }) => g.contato).join('\n')} /></label>
+              <label className="check"><input type="checkbox" name="reserva_previa" defaultChecked={c?.reserva_previa} />São reservas feitas antes do site (a vaga já está contada)</label>
+            </>
             <button className="btn">{c ? 'Salvar alterações' : 'Criar cupom'}</button>
             {c && <Link className="btn alt" href="/admin/cupons">Cancelar edição</Link>}
           </form>

@@ -10,16 +10,16 @@ export default function Oficina({ v }: { v: V }) {
           <div className="two">
             <div style={st("display:flex;flex-direction:column;gap:18px")}>
               <span className="tag">
-                {"Sábado, 09/01/2027"}
+                {v.ofiData}
               </span>
               <h1>
-                {"Vision "}
+                {v.ofiNome}{v.ofiNome ? " " : ""}
                 <em>
-                  {"Board"}
+                  {v.ofiNomeFim}
                 </em>
               </h1>
               <p style={st("font-size:19px")}>
-                {"Recorte, cole e dê forma ao que você quer para 2027. [Descrição da oficina]"}
+                {v.ofiDesc}
               </p>
             </div>
             <img className="ill" style={st("max-width:360px")} src="/img/b4023b6435b3975e9a4d1f28fd7bb5a8.png" alt="" />
@@ -34,11 +34,7 @@ export default function Oficina({ v }: { v: V }) {
                 {"O que está incluso"}
               </h3>
               <p>
-                {"✳ Todos os materiais"}
-                <br />
-                {"✳ Momento com psicóloga"}
-                <br />
-                {"✳ Voucher de R$ 30 para alimentação"}
+                {(v.ofiInclui ?? []).map((x: string) => (<Fragment key={x}>{"✳ "}{x}<br /></Fragment>))}
               </p>
             </div>
             <div className="card flat lil">
@@ -58,9 +54,9 @@ export default function Oficina({ v }: { v: V }) {
                 {"Onde"}
               </h3>
               <p>
-                {"Luzeiros Cultura e Arte"}
+                {v.ondeVb}
                 <br />
-                {"Av. Eduardo Ribeiro, 654, 6º andar, Manaus"}
+                {v.enderecoVb}
               </p>
             </div>
             <div className="card flat">

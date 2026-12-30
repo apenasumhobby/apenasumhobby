@@ -87,6 +87,17 @@ export default function Site({ tela, inicial: q, dados }: { tela: string; inicia
   const preco = (c: number) => 'R$ ' + (c / 100).toLocaleString('pt-BR', { minimumFractionDigits: c % 100 ? 2 : 0 });
   const reais = (c: number) => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
+  // ---------- dados da oficina em destaque, como cadastrados no painel ----------
+  const nomeVb = vb?.titulo.replace(/\s*\d{4}$/, '') ?? 'próxima oficina';
+  const [ondeVb, ...restoLocal] = (vb?.local ?? '').split(':');
+  const enderecoVb = restoLocal.join(':').trim();
+  const mapsVb = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((vb?.local ?? 'Manaus').replace(':', ','));
+  const lista = (itens: string[]) => (itens.length > 1 ? itens.slice(0, -1).join(', ') + ' e ' + itens[itens.length - 1] : itens[0] ?? '');
+  const vagasIguais = turnosVb.every((t) => t.vagas === turnosVb[0].vagas);
+  const curto = (t: string) => hora(t).replace(/^0/, '');
+  const faqOnde = vb ? `A oficina ${nomeVb} é em ${ddmm(vb.data)}/${vb.data.slice(0, 4)} (${DIAS_SEMANA[meioDia(vb.data).getDay()].toLowerCase()}). Local: ${vb.local.replace(':', ',')}. ${turnosVb.length === 1 ? 'Há um turno, ' : `Há ${turnosVb.length} turnos, `}${lista(turnosVb.map((t) => `das ${curto(t.inicio)} às ${curto(t.fim)}`))}${turnosVb.length && vagasIguais ? `, com ${turnosVb[0].vagas} vagas${turnosVb.length > 1 ? ' cada' : ''}` : ''}.` : 'A data e o local da próxima oficina serão anunciados aqui.';
+  const faqMaterial = vb && vb.inclui.length ? `Não precisa. A oficina ${nomeVb} inclui: ${lista(vb.inclui)}.` : 'Cada oficina informa o que inclui.';
+
   // ---------- emblemas e histórico ----------
   const porTitulo = new Map<string, string[]>();
   presentes.forEach((i) => porTitulo.set(i.titulo, [...(porTitulo.get(i.titulo) ?? []), i.data]));
@@ -131,7 +142,7 @@ export default function Site({ tela, inicial: q, dados }: { tela: string; inicia
 
   // ---------- próximas oficinas ----------
   const destaque = vb && { data: vb.data, nome: vb.titulo.replace(/ \d{4}$/, ''), ano: vb.data.slice(0, 4), img: imgVb, fit: 'cheia', alt: 'Destaque da oficina ' + vb.titulo, selo: totalLivres ? totalLivres + ' vagas restantes' : 'Vagas esgotadas',
-    desc: `${quandoVb} · Luzeiros Cultura e Arte · materiais, momento com psicóloga e voucher de R$ 30.`,
+    desc: [quandoVb, ondeVb].filter(Boolean).join(' · '),
     turnos: turnosVb.map((t, i) => ({ titulo: `${t.periodo} · ${t.horario}`, cor: i ? 'lil' : 'blu', vagas: `${t.livres} de ${t.vagas} vagas livres`, bar: barra(Math.round((t.vagas - t.livres) / t.vagas * 100), i ? '#E5A1E5' : '#B8AA37') })),
     preco: preco(vb.preco_novo), precoNota: preco(vb.preco_volta) + ' para quem já participou', botao: 'Ver a oficina', abrir: go('oficina') };
   const outra = (o: any) => ({ data: o.data, nome: o.nome, ano: o.data.slice(0, 4), img: arte(o.arte), fit: 'desenho', alt: 'Destaque da oficina ' + o.nome, selo: 'Inscrições em breve', desc: [ddmm(o.data) + ' · ' + MESES[+o.data.slice(5, 7) - 1], o.local].filter(Boolean).join(' · '), turnos: [], preco: 'Em breve', precoNota: 'Valor a definir', botao: 'Ver no calendário', abrir: abrirCal('mes') });
@@ -174,12 +185,12 @@ export default function Site({ tela, inicial: q, dados }: { tela: string; inicia
   const abas = [['insc', 'Minhas oficinas'], ['selos', 'Emblemas'], ['fotos', 'Fotos'], ['cred', 'Créditos e cupons'], ['depo', 'Meu depoimento'], ['dados', 'Meus dados']].map(([id, label]) => ({ label, on: s.aba === id ? 'on' : '', go: set({ aba: id, aviso: '' }), tem: id === 'selos' && emblemas.length > 0, n: emblemas.length }));
   const falta = minha ? +new Date(`${minha.data}T${minha.inicio}-04:00`) - Date.now() : 0;
   const nomeCurto = u?.nome.split(' ')[0] ?? 'você';
-  const maps = 'https://www.google.com/maps/search/?api=1&query=Luzeiros+Cultura+e+Arte+Av+Eduardo+Ribeiro+654+Manaus';
+  const maps = mapsVb;
   const agora = (d: string, t: string) => new Date(`${d}T${t}-04:00`).toISOString().replace(/[-:]|\.\d{3}/g, '');
 
   // ---------- início de quem é do clube ----------
   const eventos = [
-    { cor: 'bro', selo: 'Inscrições abertas', titulo: vb?.titulo ?? 'Próxima oficina', quando: quandoVb, info: 'Manhã ou tarde · Luzeiros Cultura e Arte', img: arte('b4023b6435b3975e9a4d1f28fd7bb5a8'), botao: ativa ? 'Ver minha inscrição' : 'Quero participar', acao: ativa ? go('perfil', { aba: 'insc' }) : go('oficina') },
+    { cor: 'bro', selo: 'Inscrições abertas', titulo: vb?.titulo ?? 'Próxima oficina', quando: quandoVb, info: ['Manhã ou tarde', ondeVb].filter(Boolean).join(' · '), img: arte('b4023b6435b3975e9a4d1f28fd7bb5a8'), botao: ativa ? 'Ver minha inscrição' : 'Quero participar', acao: ativa ? go('perfil', { aba: 'insc' }) : go('oficina') },
     { cor: 'oli', selo: 'Em breve · exemplo', titulo: 'Bordado livre', quando: 'Data a definir', info: 'Oficina de exemplo', img: arte('6dc64826e5f0ebef47450678637d20d8'), botao: s.convite ? 'Aviso ativado ✓' : 'Quero ser avisada', acao: () => avisar() },
     { cor: 'azu', selo: 'Em breve · exemplo', titulo: 'Fotografia afetiva', quando: 'Data a definir', info: 'Oficina de exemplo', img: arte('cdbc39c96278367da9296436c547077d'), botao: s.convite ? 'Aviso ativado ✓' : 'Quero ser avisada', acao: () => avisar() },
   ];
@@ -279,6 +290,11 @@ export default function Site({ tela, inicial: q, dados }: { tela: string; inicia
     fechado: !s.envelope, aberto: s.envelope, abrirEnvelope: set({ envelope: true }),
     menu: itens.map(([id, label]) => ({ label, cls: screen === id ? 'on' : '', go: go(id) })),
     visitante: !membro, membro,
+    nomeVb, ondeVb: ondeVb || 'Local a definir', enderecoVb, mapsVb, faqOnde, faqMaterial,
+    faqPreco: vb ? `${preco(vb.preco_novo)} na primeira vez e ${preco(vb.preco_volta)} para quem já participou. Pague por Pix ou cartão e envie o comprovante pelo site. A vaga é confirmada depois que a equipe confere.` : 'O valor é informado na página de cada oficina.',
+    ofiData: vb ? `${DIAS_SEMANA[meioDia(vb.data).getDay()]}, ${ddmm(vb.data)}/${vb.data.slice(0, 4)}` : 'Data a definir',
+    ofiNome: nomeVb.split(' ').slice(0, -1).join(' '), ofiNomeFim: nomeVb.split(' ').slice(-1)[0],
+    ofiDesc: vb?.descricao ?? '', ofiInclui: vb?.inclui ?? [],
     inicial: (u?.nome[0] ?? 'V').toUpperCase(), nome: nomeCurto, nomeCompleto: u?.nome ?? '',
     desde: veterana ? `Do clube · ${presentes.length} ${presentes.length === 1 ? 'participação' : 'participações'} em ${emblemas.length} ${emblemas.length === 1 ? 'oficina' : 'oficinas'}` : 'Acabou de chegar ao clube',
     goInicio: go('inicio'), goOficina: go('oficina'), goCalendario: abrirCal('mes'), goGaleria: go('galeria'), goEntrar: go('entrar'), goPerfil: go('perfil', { aba: 'insc' }), verFotos: go('perfil', { aba: 'fotos' }),
@@ -305,7 +321,7 @@ export default function Site({ tela, inicial: q, dados }: { tela: string; inicia
     horario: ativa ? `${hora(minha!.inicio)} às ${hora(minha!.fim)}` : 'manhã ou tarde',
     temInscricao: !!minha, semInscricao: !ativa && !!vb,
     etapas: ['Inscrita', 'Pagamento', 'Oficina', 'Emblema'].map((nome, i) => ({ nome, cls: i < (minha?.status === 'aprovada' ? 2 : ativa ? 1 : 0) ? 'ok' : '' })),
-    agenda: ativa ? `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(minha!.titulo + ' - Apenas um Hobby')}&dates=${agora(minha!.data, minha!.inicio)}/${agora(minha!.data, minha!.fim)}&location=Luzeiros+Cultura+e+Arte,+Manaus` : maps,
+    agenda: ativa ? `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(minha!.titulo + ' - Apenas um Hobby')}&dates=${agora(minha!.data, minha!.inicio)}/${agora(minha!.data, minha!.fim)}&location=${encodeURIComponent(minha!.local.replace(':', ','))}` : maps,
     historico: presentes.filter((i) => i.data <= dados.hoje).map((i) => ({ titulo: i.titulo, data: curta(i.data), cor: corArte(i.titulo)[0], img: arte(corArte(i.titulo)[1]), repetiu: false, vezes: '', fotos: go('galeria') })),
     podeCancelar: minha?.status === 'aprovada' && falta > 0 && !s.confirmando, confirmandoCancel: s.confirmando,
     avisoCancel: falta >= 168 * 3600000 ? 'Faltam mais de 7 dias: você recebe 100% em crédito.' : falta >= 72 * 3600000 ? 'Você recebe 50% em crédito.' : 'Faltam menos de 72 horas: não há crédito, mas você pode retirar o kit.',

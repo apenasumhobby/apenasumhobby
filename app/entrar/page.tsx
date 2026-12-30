@@ -1,18 +1,14 @@
+import Link from 'next/link';
 import { entrar, cadastrar } from './acoes';
 
-export default async function Entrar({ searchParams }: { searchParams: Promise<{ msg?: string; depois?: string }> }) {
-  const { msg, depois = '' } = await searchParams;
+export default async function Entrar({ searchParams }: { searchParams: Promise<{ msg?: string; depois?: string; modo?: string }> }) {
+  const { msg, depois = '', modo } = await searchParams;
+  const criar = modo === 'criar';
+  const outro = '/entrar?' + new URLSearchParams({ ...(depois && { depois }), ...(!criar && { modo: 'criar' }) });
   return (
-    <div className="wrap">
+    <div className="wrap estreito">
       {msg && <p className="aviso" role="status">{msg}</p>}
-      <div className="grade" style={{ alignItems: 'start' }}>
-        <form className="card campos" action={entrar}>
-          <h2>Já tenho <em>conta</em></h2>
-          <input type="hidden" name="depois" value={depois} />
-          <label>E-mail<input name="email" type="email" autoComplete="email" required /></label>
-          <label>Senha<input name="senha" type="password" autoComplete="current-password" required /></label>
-          <button className="btn">Entrar</button>
-        </form>
+      {criar ? (
         <form className="card campos" action={cadastrar}>
           <h2>Criar <em>conta</em></h2>
           <input type="hidden" name="depois" value={depois} />
@@ -22,9 +18,18 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<{
           <label>E-mail<input name="email" type="email" autoComplete="email" required /></label>
           <label>Senha (8 caracteres ou mais)<input name="senha" type="password" autoComplete="new-password" minLength={8} required /></label>
           <label className="caixa"><input type="checkbox" required /> Concordo que meus dados sejam usados para gerenciar minhas inscrições.</label>
-          <button className="btn">Criar conta</button>
+          <button className="btn">Cadastrar</button>
         </form>
-      </div>
+      ) : (
+        <form className="card campos" action={entrar}>
+          <h2>Já tenho <em>conta</em></h2>
+          <input type="hidden" name="depois" value={depois} />
+          <label>E-mail<input name="email" type="email" autoComplete="email" required /></label>
+          <label>Senha<input name="senha" type="password" autoComplete="current-password" required /></label>
+          <button className="btn">Entrar</button>
+        </form>
+      )}
+      <p style={{ marginTop: 24 }}>{criar ? 'Já tem conta? ' : 'Primeira vez aqui? '}<Link className="btn alt" href={outro}>{criar ? 'Entrar' : 'Criar minha conta'}</Link></p>
     </div>
   );
 }

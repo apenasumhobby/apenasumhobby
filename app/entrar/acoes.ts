@@ -28,16 +28,16 @@ const Cadastro = z.object({
 export async function cadastrar(f: FormData) {
   const depois = destino(f.get('depois'));
   const r = Cadastro.safeParse(Object.fromEntries(f));
-  if (!r.success) return volta({ msg: r.error.issues[0].message, depois });
+  if (!r.success) return volta({ modo: 'criar', msg: r.error.issues[0].message, depois });
   const { nome, telefone, nascimento, email, senha } = r.data;
   const limite = new Date(); limite.setFullYear(limite.getFullYear() - 18);
-  if (new Date(nascimento) > limite) return volta({ msg: erro('idade_minima'), depois });
+  if (new Date(nascimento) > limite) return volta({ modo: 'criar', msg: erro('idade_minima'), depois });
   const origem = (await headers()).get('origin');
   const db = await supabase();
   const { data, error } = await db.auth.signUp({ email, password: senha, options: { data: { nome, telefone, nascimento }, emailRedirectTo: `${origem}/auth/confirm` } });
-  if (error) return volta({ msg: erro(error.message), depois });
+  if (error) return volta({ modo: 'criar', msg: erro(error.message), depois });
   if (data.session) redirect(depois);
-  volta({ msg: 'Enviamos um link de confirmação para o seu e-mail. Abra-o neste mesmo aparelho.', depois });
+  volta({ modo: 'criar', msg: 'Enviamos um link de confirmação para o seu e-mail. Abra-o neste mesmo aparelho.', depois });
 }
 
 export async function sair() {

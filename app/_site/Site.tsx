@@ -248,7 +248,7 @@ export default function Site({ tela, inicial: q, dados }: { tela: string; inicia
     enviarProposta: async () => mudar({ pStatus: (await enviarProposta(s.pEmpresa, s.pContato)) ? 'ok' : 'erro' }),
   });
 
-  const itens = [['inicio', membro ? 'Meu clube' : 'Início'], ['calendario', 'Calendário'], ['quem', 'Quem somos'], ['parceiro', 'Seja parceiro']].filter(([id]) => !(membro && id === 'quem'));
+  const itens = [['inicio', membro ? 'Meu clube' : 'Início'], ['calendario', 'Calendário'], ['galeria', 'Galeria de fotos'], ['quem', 'Quem somos'], ['parceiro', 'Seja parceiro']].filter(([id]) => !(membro && id === 'quem'));
   const v: Record<string, any> = {
     menuAberto: s.menuAberto, menuFechado: !s.menuAberto, menuCls: s.menuAberto ? 'open' : '', menuRotulo: s.menuAberto ? 'Fechar menu' : 'Abrir menu', alternaMenu: set({ menuAberto: !s.menuAberto }),
     ...flags, dias, abas, emblemas, nPart: presentes.length, nOfi: emblemas.length, nFotos: Object.values(s.eu).filter(Boolean).length, semEmblema: !emblemas.length, novata: !veterana, veterana, verSelos: go('perfil', { aba: 'selos' }), ativa,

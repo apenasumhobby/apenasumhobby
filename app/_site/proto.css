@@ -356,3 +356,5 @@ form.card{margin:0}
 .filtros{display:flex;flex-wrap:wrap;gap:12px}.filtros label{display:flex;flex-direction:column;gap:6px;font-weight:700;flex:1 1 150px;max-width:280px;min-width:0}.filtros label:first-child{flex-basis:100%}
 .wrap .filtros select,.wrap .filtros input{font:600 16px 'Instrument Sans Variable',sans-serif;color:#3D2010;min-height:48px;padding:0 14px;border-radius:999px;border:2px solid #3D2010;background:#FBF6EC;width:100%;box-sizing:border-box;min-width:0;cursor:pointer}
 @media (min-width:700px){.filtros label:first-child{flex-basis:240px}}
+/* menu com cinco itens em telas médias: aperta um pouco para não quebrar em duas linhas */
+@container (min-width:761px) and (max-width:900px){.logo{width:140px}.app header .hbar{gap:8px!important}.app header nav button{padding-left:5px;padding-right:5px;font-size:13px;white-space:nowrap}}

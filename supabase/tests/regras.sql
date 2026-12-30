@@ -84,4 +84,21 @@ select pg_temp.erro('update inscricoes set status=''aprovada''', 'permission den
 select pg_temp.erro('insert into admins values (auth.uid())', 'permission denied');
 select pg_temp.erro('update perfis set nascimento=''2015-01-01''', 'permission denied');
 reset role;
+-- depoimento: só com presença confirmada na chamada
+set role authenticated; select pg_temp.como(:'u5');
+select pg_temp.erro(format('select enviar_depoimento(%L, ''Foi muito bom mesmo'', false)', gen_random_uuid()), 'sem_presenca');
+reset role;
+update inscricoes set presenca = true where id = (select id from inscricoes where status='aprovada' limit 1);
+select id as insc, user_id as dona from inscricoes where presenca limit 1 \gset
+set role authenticated; select pg_temp.como(:'dona');
+select enviar_depoimento(:'insc', 'Foi muito bom mesmo', false);
+select pg_temp.ok((select status='analise' from depoimentos), 'entra em análise');
+select pg_temp.erro('update depoimentos set texto=''x''', 'permission denied');
+update depoimentos set status='publicado';
+select pg_temp.ok((select status='analise' from depoimentos), 'não publica o próprio');
+reset role; set role anon; select pg_temp.como(null);
+select pg_temp.ok((select count(*)=0 from depoimentos_publicos()), 'só publicados aparecem');
+insert into propostas (empresa, contato) values ('Loja X', '92900000000');
+select pg_temp.erro('select * from propostas', 'permission denied');
+reset role;
 \echo TODOS OS TESTES PASSARAM

@@ -6,6 +6,7 @@ export const INSTAGRAM = 'https://www.instagram.com/apenasumhobby.am/';
 export const PIX = 'apenasumhobby.am@gmail.com';
 const ERROS: Record<string, string> = {
   idade_minima: 'É preciso ter 18 anos ou mais.',
+  sem_presenca: 'Só quem teve presença confirmada na oficina pode enviar depoimento.',
   cupom_invalido: 'Esse cupom não é válido para você.',
   cupom_ja_usado: 'Você já usou esse cupom.',
   cupom_esgotado: 'Esse cupom atingiu o limite de usos.',

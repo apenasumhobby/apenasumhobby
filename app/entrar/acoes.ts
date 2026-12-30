@@ -34,7 +34,7 @@ export async function cadastrar(_: Estado, f: FormData): Promise<Estado> {
   if (new Date(nascimento) > limite) return { msg: erro('idade_minima') };
   const origem = (await headers()).get('origin');
   const db = await supabase();
-  const { data, error } = await db.auth.signUp({ email, password: senha, options: { data: { nome, telefone, nascimento }, emailRedirectTo: `${origem}/auth/confirm` } });
+  const { data, error } = await db.auth.signUp({ email, password: senha, options: { data: { nome, telefone, nascimento, autoriza_imagem: f.get('autoriza') === 'on' }, emailRedirectTo: `${origem}/auth/confirm` } });
   if (error) return { msg: erro(error.message) };
   if (data.session) redirect(depois);
   return { msg: 'Enviamos um link de confirmação para o seu e-mail. Abra-o neste mesmo aparelho.' };

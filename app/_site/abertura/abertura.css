@@ -1,0 +1,32 @@
+/* Tela de abertura "Tecelagem": as faixas se encaixam e, na saída, a trama abre ao meio. */
+.abertura{position:fixed;inset:0;z-index:1000;overflow:hidden;background:#3D2010;animation:ab-seguranca 0s linear 9s forwards}
+.abertura.saindo{background:transparent;pointer-events:none}
+.ab-metade{position:absolute;left:0;right:0;top:calc(var(--i) * 25% - 2.83%);height:27.84%;transition:transform .7s cubic-bezier(.7,0,.25,1) calc(var(--i) * .05s)}
+.ab-esq{clip-path:polygon(0 0,50.6% 0,49.4% 25%,50.6% 50%,49.4% 75%,50.6% 100%,0 100%)}
+.ab-dir{clip-path:polygon(50% 0,100% 0,100% 100%,50% 100%,48.8% 75%,50% 50%,48.8% 25%)}
+.saindo .ab-esq{transform:translateX(-52%)}
+.saindo .ab-dir{transform:translateX(52%)}
+.ab-faixa{width:100%;height:100%;background-repeat:repeat-x;background-size:auto 100%;animation:ab-entra .6s cubic-bezier(.3,1.25,.5,1) calc(var(--i) * .06s) both}
+.ab-de-cima{--de:-440%}
+.ab-de-baixo{--de:440%}
+.ab-centro{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:transform .5s ease-in,opacity .35s ease-in .1s}
+.saindo .ab-centro{transform:scale(1.18) rotate(3deg);opacity:0}
+.ab-cartao{position:relative;width:min(86vw,clamp(320px,34vw,500px),120vh);animation:ab-cola .55s cubic-bezier(.3,1.5,.5,1) .3s both}
+.ab-cartao svg{display:block;width:100%;height:auto}
+.ab-logo{position:absolute;left:8.33%;top:13.5%;width:83.33%}
+.ab-logo img{display:block;width:100%;height:auto}
+.ab-estrela{position:absolute;inset:0;transform-origin:24.5% 19.7%;animation:ab-gira 1.6s ease-in-out .7s infinite}
+.ab-legenda{position:absolute;left:50%;bottom:max(40px,7vh);margin:0;padding:8px 22px;border-radius:999px;background:#F9F6F0;color:#3D2010;font:italic 24px 'Instrument Serif',serif;white-space:nowrap;transform:translateX(-50%);animation:ab-flutua 1.6s ease-in-out infinite;transition:opacity .2s}
+.saindo .ab-legenda{opacity:0}
+@keyframes ab-entra{from{transform:translateY(var(--de))}to{transform:none}}
+@keyframes ab-cola{from{transform:scale(0) rotate(-14deg)}to{transform:scale(1) rotate(-2deg)}}
+@keyframes ab-gira{0%{transform:rotate(0) scale(1)}35%{transform:rotate(200deg) scale(1.45)}70%,100%{transform:rotate(360deg) scale(1)}}
+@keyframes ab-flutua{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-4px)}}
+@keyframes ab-seguranca{to{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){
+  .ab-faixa,.ab-estrela,.ab-legenda{animation:none}
+  .ab-cartao{animation:none;transform:rotate(-2deg)}
+  .ab-metade,.saindo .ab-metade,.saindo .ab-centro{transition:none;transform:none}
+  .abertura{transition:opacity .4s}
+  .abertura.saindo{opacity:0}
+}

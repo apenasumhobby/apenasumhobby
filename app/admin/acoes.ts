@@ -10,8 +10,8 @@ const avisa = (rota: string, msg: string) => redirect(`${rota}?msg=${encodeURICo
 export async function analisar(f: FormData) {
   const aprovar = f.get('acao') === 'aprovar';
   const { error } = await (await supabase()).rpc('analisar', { p_inscricao: String(f.get('id')), p_aprovar: aprovar });
-  revalidatePath('/admin');
-  avisa('/admin', error ? 'Não foi possível salvar. Recarregue a página.' : aprovar ? 'Inscrição aprovada.' : 'Inscrição recusada.');
+  revalidatePath('/admin', 'layout');
+  avisa('/admin/inscricoes', error ? 'Não foi possível salvar. Recarregue a página.' : aprovar ? 'Inscrição aprovada.' : 'Inscrição recusada.');
 }
 
 export async function presenca(f: FormData) {
@@ -61,4 +61,31 @@ export async function excluirCupom(f: FormData) {
   const { error } = await (await supabase()).from('cupons').delete().eq('id', String(f.get('id')));
   revalidatePath('/admin/cupons');
   avisa('/admin/cupons', error ? 'Cupom já usado não pode ser excluído. Desative-o.' : 'Cupom excluído.');
+}
+
+export async function moderar(f: FormData) {
+  const { error } = await (await supabase()).from('depoimentos').update({ status: f.get('acao') === 'publicar' ? 'publicado' : 'recusado' }).eq('user_id', String(f.get('id')));
+  revalidatePath('/admin', 'layout');
+  if (error) avisa('/admin/depoimentos', 'Não foi possível salvar.');
+}
+
+export async function apagarProposta(f: FormData) {
+  await (await supabase()).from('propostas').delete().eq('id', String(f.get('id')));
+  revalidatePath('/admin/parceiros');
+}
+
+export async function editarCupom(f: FormData) {
+  const id = String(f.get('id'));
+  const r = Cupom.safeParse({ convidadas: '', ...Object.fromEntries(f) });
+  const volta = `/admin/cupons?editar=${encodeURIComponent(id)}&msg=`;
+  if (!r.success) return redirect(volta + encodeURIComponent(r.error.issues[0].message));
+  const c = r.data;
+  if (c.tipo === 'percentual' && c.valor > 100) return redirect(volta + encodeURIComponent('O percentual vai até 100.'));
+  const { error } = await (await supabase()).from('cupons').update({
+    codigo: c.codigo, tipo: c.tipo, valor: Math.round(c.tipo === 'valor' ? c.valor * 100 : c.valor),
+    limite_usos: c.limite_usos || null, inicio: c.inicio || null, fim: c.fim || null,
+  }).eq('id', id);
+  if (error) return redirect(volta + encodeURIComponent(error.code === '23505' ? 'Já existe um cupom com esse código.' : 'Não foi possível salvar.'));
+  revalidatePath('/admin/cupons');
+  avisa('/admin/cupons', 'Cupom atualizado.');
 }

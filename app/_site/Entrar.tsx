@@ -1,17 +1,18 @@
 'use client';
 // Os dois cartões do protótipo, agora com senha.
 import { startTransition, useActionState, useState, type ComponentProps, type FormEvent } from 'react';
+import AvisoEmail from './AvisoEmail';
 import { cadastrar, entrar } from '../entrar/acoes';
 
 // Envia sem o navegador limpar os campos quando dá erro.
-function useEnvio(acao: typeof entrar, aviso = '') {
-  const [estado, enviar, enviando] = useActionState(acao, { msg: aviso });
+function useEnvio(acao: typeof entrar) {
+  const [estado, enviar, enviando] = useActionState(acao, { msg: '' });
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const dados = new FormData(e.currentTarget);
     startTransition(() => enviar(dados));
   };
-  return { msg: estado.msg, enviando, form: { action: enviar, onSubmit } };
+  return { msg: estado.msg, confirmar: estado.confirmar, enviando, form: { action: enviar, onSubmit } };
 }
 
 function Senha({ rotulo, ...props }: { rotulo: string } & ComponentProps<'input'>) {
@@ -31,15 +32,25 @@ function Senha({ rotulo, ...props }: { rotulo: string } & ComponentProps<'input'
   );
 }
 
-export default function Entrar({ depois, aviso }: { depois: string; aviso?: string }) {
-  const login = useEnvio(entrar, aviso);
+// Recado de quem volta do link enviado por e-mail.
+const VOLTA: Record<string, string> = {
+  sim: 'E-mail confirmado! Agora é só entrar com seu e-mail e senha.',
+  nao: 'Esse link expirou ou já foi usado. Tente entrar; se não der, faça o cadastro de novo.',
+};
+
+export default function Entrar({ depois, confirmado }: { depois: string; confirmado?: string }) {
+  const login = useEnvio(entrar);
+  const volta = VOLTA[confirmado ?? ''];
+  const [avisoFechado, setAvisoFechado] = useState('');
   const conta = useEnvio(cadastrar);
   const [senha, setSenha] = useState('');
   const [confirmar, setConfirmar] = useState('');
   // Só maiores de 18 anos.
   const d = new Date(); d.setFullYear(d.getFullYear() - 18);
   return (
-    <div className="wrap"><div className="two" style={{ alignItems: 'start' }}>
+    <div className="wrap">
+    {volta && <p role="status" className="card flat" style={{ marginBottom: 20 }}><strong>{volta}</strong></p>}
+    <div className="two" style={{ alignItems: 'start' }}>
       <form className="card lil" {...login.form}>
         <h2>Já sou <em>do clube</em></h2>
         <input type="hidden" name="depois" value={depois} />
@@ -62,6 +73,8 @@ export default function Entrar({ depois, aviso }: { depois: string; aviso?: stri
         <button className="btn" disabled={conta.enviando}>{conta.enviando ? 'Criando…' : 'Criar minha conta'}</button>
         {conta.msg && <p role="alert"><strong>{conta.msg}</strong></p>}
       </form>
-    </div></div>
+    </div>
+    {conta.confirmar && avisoFechado !== conta.confirmar && <AvisoEmail email={conta.confirmar} fechar={() => setAvisoFechado(conta.confirmar!)} />}
+    </div>
   );
 }

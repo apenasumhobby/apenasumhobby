@@ -7,13 +7,16 @@ import { erro } from '@/lib/texto';
 
 // Só caminhos internos, para o link de entrada não levar a outro site.
 const destino = (v: FormDataEntryValue | null) => (typeof v === 'string' && /^\/(?![\/\\])[\w\-\/]*$/.test(v) ? v : '/perfil');
-export type Estado = { msg: string };
+export type Estado = { msg: string; confirmar?: string };
 
 export async function entrar(_: Estado, f: FormData): Promise<Estado> {
   const db = await supabase();
   const { error } = await db.auth.signInWithPassword({ email: String(f.get('email')), password: String(f.get('senha')) });
   if (error) return { msg: erro(error.message) };
-  redirect(destino(f.get('depois')));
+  // Admin entra direto no painel.
+  const { data: admin } = await db.rpc('e_admin');
+  const depois = destino(f.get('depois'));
+  redirect(admin === true && !depois.startsWith('/admin') ? '/admin' : depois);
 }
 
 const Cadastro = z.object({
@@ -34,10 +37,11 @@ export async function cadastrar(_: Estado, f: FormData): Promise<Estado> {
   if (new Date(nascimento) > limite) return { msg: erro('idade_minima') };
   const origem = (await headers()).get('origin');
   const db = await supabase();
-  const { data, error } = await db.auth.signUp({ email, password: senha, options: { data: { nome, telefone, nascimento, autoriza_imagem: f.get('autoriza') === 'on' }, emailRedirectTo: `${origem}/auth/confirm` } });
+  const { data, error } = await db.auth.signUp({ email, password: senha, options: { data: { nome, telefone, nascimento, autoriza_imagem: f.get('autoriza') === 'on' }, emailRedirectTo: `${origem}/auth/confirm?depois=${depois}` } });
   if (error) return { msg: erro(error.message) };
   if (data.session) redirect(depois);
-  return { msg: 'Enviamos um link de confirmação para o seu e-mail. Abra-o neste mesmo aparelho.' };
+  // Falta confirmar o e-mail: a tela abre o aviso.
+  return { msg: '', confirmar: email };
 }
 
 export async function sair() {

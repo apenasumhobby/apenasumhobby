@@ -323,7 +323,7 @@ export default function Site({ tela, inicial: q, dados }: { tela: string; inicia
       {screen === 'calendario' && <Calendario v={v} />}
       {screen === 'oficina' && <Oficina v={v} />}
       {screen === 'inscricao' && u && vb && <Inscricao usuaria={u} turno={q.turno} oficina={vb} />}
-      {screen === 'entrar' && <Entrar depois={q.depois ?? ''} aviso={q.msg} />}
+      {screen === 'entrar' && <Entrar depois={q.depois ?? ''} confirmado={q.confirmado} />}
       {screen === 'galeria' && <Galeria v={v} />}
       {screen === 'depoimentos' && <Depoimentos v={v} />}
       {screen === 'quem' && <Quem v={v} />}

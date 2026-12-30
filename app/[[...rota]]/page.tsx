@@ -15,6 +15,6 @@ export default async function Pagina({ params, searchParams }: { params: Promise
   const dados = await carregar();
   if (tela === 'inscricao' && !dados.usuaria) redirect('/entrar?depois=' + encodeURIComponent(q.turno ? '/inscricao/' + q.turno : '/perfil'));
   if (tela === 'perfil' && !dados.usuaria) redirect('/entrar?depois=/perfil');
-  if (tela === 'entrar' && dados.usuaria) redirect('/perfil');
+  if (tela === 'entrar' && dados.usuaria) redirect(dados.admin ? '/admin' : '/perfil');
   return <Site key={tela + JSON.stringify(q)} tela={tela} inicial={q} dados={dados} />;
 }

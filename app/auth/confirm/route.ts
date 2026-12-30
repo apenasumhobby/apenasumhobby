@@ -1,8 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { supabase } from '@/lib/supabase';
 
-export async function GET(req: NextRequest) {
-  const code = req.nextUrl.searchParams.get('code');
-  const ok = code ? !(await (await supabase()).auth.exchangeCodeForSession(code)).error : false;
-  return NextResponse.redirect(new URL(ok ? '/perfil' : '/entrar?msg=' + encodeURIComponent('E-mail confirmado? Entre com sua senha.'), req.url));
+// Destino do link de confirmação. Quando ela chega aqui o e-mail já foi confirmado
+// pelo Supabase; não abrimos a sessão: ela entra pela tela de login, em qualquer aparelho.
+export function GET(req: NextRequest) {
+  const q = req.nextUrl.searchParams;
+  const url = new URL('/entrar', req.url);
+  url.searchParams.set('confirmado', q.get('code') && !q.get('error') ? 'sim' : 'nao');
+  const depois = q.get('depois');
+  if (depois && /^\/(?![\/\\])[\w\-\/]*$/.test(depois)) url.searchParams.set('depois', depois);
+  return NextResponse.redirect(url);
 }

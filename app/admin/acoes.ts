@@ -128,3 +128,20 @@ export async function salvarOficina(_: { msg: string }, f: FormData): Promise<{ 
   revalidatePath('/', 'layout');
   return redirect(`/admin/oficinas?msg=${encodeURIComponent(t('id') ? 'Oficina atualizada.' : 'Oficina criada.')}`);
 }
+
+export async function salvarFoto(f: FormData) {
+  const { error } = await (await supabase()).from('fotos_galeria').update({
+    legenda: String(f.get('legenda') ?? '').trim(), oficina: String(f.get('oficina') ?? '').trim(),
+    data: String(f.get('data') ?? '') || null, publicada: f.get('publicada') === 'sim',
+  }).eq('id', String(f.get('id')));
+  revalidatePath('/', 'layout');
+  avisa('/admin/galeria', error ? 'Não foi possível salvar.' : 'Foto salva.');
+}
+
+export async function apagarFoto(f: FormData) {
+  const db = await supabase();
+  const { data, error } = await db.from('fotos_galeria').delete().eq('id', String(f.get('id'))).select('caminho').single();
+  if (data) await db.storage.from('galeria').remove([data.caminho]);
+  revalidatePath('/', 'layout');
+  avisa('/admin/galeria', error ? 'Não foi possível excluir.' : 'Foto excluída.');
+}

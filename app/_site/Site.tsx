@@ -15,6 +15,7 @@ import Cabecalho from './telas/Cabecalho';
 import Calendario from './telas/Calendario';
 import Cancelamento from './telas/Cancelamento';
 import ClubeInicio from './telas/Clube_';
+import Visor from './telas/Visor';
 import Contato from './telas/Contato';
 import Depoimentos from './telas/Depoimentos';
 import Galeria from './telas/Galeria';
@@ -42,7 +43,7 @@ export default function Site({ tela, inicial: q, dados }: { tela: string; inicia
   const router = useRouter();
   const [s, setS] = useState<any>({
     aba: q.aba || 'insc', turno: +(q.turno || 0), modo: q.modo || 'mes', mes: q.mes !== undefined ? +q.mes : +(dados.oficinas[0]?.data.slice(5, 7) ?? dados.hoje.slice(5, 7)) - 1,
-    fOfi: q.fOfi || 'todas', fData: 'todas', menuAberto: false, confirmando: false, convite: !!dados.usuaria?.avisar, envelope: false,
+    fOfi: q.fOfi || 'todas', fDe: '', fAte: '', menuAberto: false, confirmando: false, convite: !!dados.usuaria?.avisar, envelope: false,
     depTexto: dados.meuDep?.texto ?? '', depOfi: dados.meuDep?.inscricao_id ?? '', depOk: false, depFoto: !!dados.meuDep?.com_foto, depErro: '', depEditar: false,
     pEmpresa: '', pContato: '', pStatus: '', aberta: false, fi: 0, lista: 'todas', slide: 0, pSlide: 0, pausa: false, zoomOn: false, amei: {}, eu: {}, pedidos: {}, moldura: false, baixou: false, aviso: '',
   });
@@ -104,9 +105,12 @@ export default function Site({ tela, inicial: q, dados }: { tela: string; inicia
   const emblemas = [...porTitulo].map(([titulo, d]) => ({ titulo, cor: corArte(titulo)[0], img: arte(corArte(titulo)[1]), datas: d.map(curta).join(' · '), repetiu: d.length > 1, vezes: d.length + 'x' }));
 
   // ---------- galeria (ilustrações do protótipo, até haver fotos reais) ----------
-    const ofs = { bordado: 'Bordado', colagem: 'Colagem', foto: 'Fotografia' };
-    const datas = { '09': '19 set 2026', '10': '17 out 2026', '11': '21 nov 2026' };
-    const todas = [
+    // Fotos publicadas no painel; enquanto não houver nenhuma, ficam os desenhos de exemplo.
+    const temFotos = dados.fotos.length > 0;
+    let ofs: Record<string, string> = { bordado: 'Bordado', colagem: 'Colagem', foto: 'Fotografia' };
+    const datas: Record<string, string> = { '09': '19 set 2026', '10': '17 out 2026', '11': '21 nov 2026' };
+    const isos: Record<string, string> = { '09': '2026-09-19', '10': '2026-10-17', '11': '2026-11-21' };
+    const exemplos = [
       ['bordado', '09', 'blu', '6dc64826e5f0ebef47450678637d20d8', 'primeiros pontos', 'm-pola', 'a1'],
       ['colagem', '10', 'pis', 'b4023b6435b3975e9a4d1f28fd7bb5a8', 'mãos à obra', 'm-envelope', 'a2'],
       ['colagem', '10', 'lil', '9ef1a4873209901a81b575e1b3b907b5', 'mesa doce', 'm-caderno', 'a1'],
@@ -119,10 +123,21 @@ export default function Site({ tela, inicial: q, dados }: { tela: string; inicia
       ['colagem', '10', 'blu', 'b4023b6435b3975e9a4d1f28fd7bb5a8', 'recortes', 'm-pola', 'a3'],
       ['bordado', '09', 'pis', '6dc64826e5f0ebef47450678637d20d8', 'bastidor', 'm-envelope', 'a1'],
       ['foto', '11', 'lil', 'cdbc39c96278367da9296436c547077d', 'outro ângulo', 'm-capa', 'a1']
-    ].map(([ofi, mes, cor, id, leg, mold, asp], n) => ({ n, ofi, mes, cor, src: arte(id), leg, mold, asp, giro: 'r' + (n % 4 + 1), oficina: (ofs as any)[ofi], data: (datas as any)[mes] }));
-    const passa = (f: any) => (s.fOfi === 'todas' || f.ofi === s.fOfi) && (s.fData === 'todas' || f.mes === s.fData);
+    ].map(([ofi, mes, cor, id, leg, mold, asp], n) => ({ n, ofi, mes, cor, src: arte(id), leg, mold, asp, giro: 'r' + (n % 4 + 1), oficina: (ofs as any)[ofi], data: (datas as any)[mes], iso: isos[mes] }));
+    let todas: any[] = exemplos;
+    if (temFotos) {
+      ofs = {};
+      const molduras = ['m-pola', 'm-envelope', 'm-caderno', 'm-pasta', 'm-capa', 'm-clip', 'm-furos', 'm-vegetal', 'm-ticket'];
+      todas = dados.fotos.map((f, n) => {
+                const nome = f.oficina || 'Apenas um Hobby';
+        ofs[nome] = nome;
+        // A moldura segue a ordem de publicação: cada foto nova ganha a próxima combinação e as antigas não mudam.
+        const k = f.ordem - 1;
+        return { n, ofi: nome, iso: f.data, cor: 'foto ' + ['blu', 'pis', 'lil', 'cre'][k % 4], src: f.src, leg: f.legenda || nome.toLowerCase(), mold: molduras[k % molduras.length], asp: ['a1', 'a2', 'a3'][(k + Math.floor(k / 9)) % 3], giro: 'r' + (k % 4 + 1), oficina: nome, data: f.data ? curta(f.data) : 'do clube' };
+      });
+    }
+    const passa = (f: any) => (s.fOfi === 'todas' || f.ofi === s.fOfi) && (!s.fDe || (f.iso && f.iso >= s.fDe)) && (!s.fAte || (f.iso && f.iso <= s.fAte));
     const filtra = (l: any) => l === 'minhas' ? todas.filter((f: any) => s.eu[f.n]) : l === 'filtro' ? todas.filter(passa) : todas;
-    const chips = (mapa: any, chave: any, rotulo: any) => [['todas', rotulo]].concat(Object.keys(mapa).sort().map((k: any) => [k, mapa[k]])).map(([id, label]) => ({ label, cls: s[chave] === id ? '' : 'alt', go: set({ [chave]: id }) }));
     const abre = (n: number, lista: string, _voltar?: string) => () => mudar({ aberta: true, fi: n, lista, zoomOn: false, moldura: false, baixou: false });
     const card = (lista: any, voltar: any) => (f: any) => ({ ...f, marca: veterana && s.eu[f.n] ? '· você' : '', abrir: abre(f.n, lista, voltar) });
     let visiveis = filtra(s.lista); if (!visiveis.some((f) => f.n === s.fi)) visiveis = todas;
@@ -239,10 +254,14 @@ export default function Site({ tela, inicial: q, dados }: { tela: string; inicia
     ...flags, dias, abas, emblemas, nPart: presentes.length, nOfi: emblemas.length, nFotos: Object.values(s.eu).filter(Boolean).length, semEmblema: !emblemas.length, novata: !veterana, veterana, verSelos: go('perfil', { aba: 'selos' }), ativa,
     turnos: turnosVb.map((t, i) => ({ nome: t.periodo, hora: t.horario, vagas: `${t.livres} de ${t.vagas} vagas livres`, cls: s.turno === i ? 'sel' : '', go: set({ turno: i }) })),
     fotos: filtra('filtro').map(card('filtro', 'galeria')),
-    previa: [1, 3, 0, 7].map((n) => ({ ...todas[n], abrir: abre(n, 'todas', 'inicio') })),
-    filtroOficinas: chips(ofs, 'fOfi', 'Todas'), filtroDatas: chips(datas, 'fData', 'Todas'),
-    resultado: filtra('filtro').length + (filtra('filtro').length === 1 ? ' foto' : ' fotos'), vazio: filtra('filtro').length === 0, filtrando: s.fOfi !== 'todas' || s.fData !== 'todas', limpar: set({ fOfi: 'todas', fData: 'todas' }),
-    tituloPainel: s.fOfi === 'todas' ? 'todas as oficinas' : (ofs as any)[s.fOfi].toLowerCase(), minhas: filtra('minhas').map(card('minhas', 'perfil')), album: todas.map(card('todas', 'perfil')),
+    previa: [1, 3, 0, 7].filter((n) => n < todas.length).map((n) => ({ ...todas[n], abrir: abre(n, 'todas', 'inicio') })),
+    temFotos,
+    opcoesOficina: Object.keys(ofs).sort((x, y) => ofs[x].localeCompare(ofs[y], 'pt-BR')).map((id) => ({ id, label: ofs[id] })),
+    fOfi: s.fOfi, mudaOfi: (e: any) => mudar({ fOfi: e.target.value }),
+    fDe: s.fDe, mudaDe: (e: any) => mudar({ fDe: e.target.value }),
+    fAte: s.fAte, mudaAte: (e: any) => mudar({ fAte: e.target.value }),
+    resultado: filtra('filtro').length + (filtra('filtro').length === 1 ? ' foto' : ' fotos'), vazio: filtra('filtro').length === 0, filtrando: s.fOfi !== 'todas' || !!s.fDe || !!s.fAte, limpar: set({ fOfi: 'todas', fDe: '', fAte: '' }),
+    tituloPainel: s.fOfi === 'todas' ? 'todas as oficinas' : ((ofs as any)[s.fOfi] ?? 'galeria').toLowerCase(), minhas: filtra('minhas').map(card('minhas', 'perfil')), album: todas.map(card('todas', 'perfil')),
     qtdMinhas: filtra('minhas').length, semMinhas: filtra('minhas').length === 0,
       foto: atual, contador: (pos + 1) + ' de ' + visiveis.length,
       miniaturas: visiveis.map((f) => ({ ...f, atual: f.n === s.fi ? 'atual' : '', abrir: abre(f.n, s.lista) })),
@@ -250,7 +269,7 @@ export default function Site({ tela, inicial: q, dados }: { tela: string; inicia
       tecla: (e: any) => { if (e.key === 'ArrowRight') anda(1); if (e.key === 'ArrowLeft') anda(-1); if (e.key === 'Escape') mudar({ aberta: false }); },
       toqueIni: (e: any) => { x0.current = e.changedTouches[0].clientX; },
       toqueFim: (e: any) => { const d = e.changedTouches[0].clientX - x0.current; if (Math.abs(d) > 40) anda(d < 0 ? 1 : -1); },
-      zoom: () => mudar({ zoomOn: !s.zoomOn }), zoomTxt: s.zoomOn ? 'Afastar' : 'Aproximar',
+      zoom: () => mudar({ zoomOn: !s.zoomOn }), zoomOn: s.zoomOn, zoomTxt: s.zoomOn ? 'Afastar' : 'Aproximar',
       aberta: s.aberta, semMoldura: !s.moldura, molduraTxt: s.moldura ? 'Ver a foto' : 'Stories', escala: 'width:84%;height:84%;object-fit:contain;transition:transform .25s;transform:scale(' + (s.zoomOn ? 1.9 : 1) + ')',
       cursor: s.zoomOn ? 'cursor:zoom-out' : 'cursor:zoom-in',
       fechar: set({ aberta: false }),
@@ -349,6 +368,7 @@ export default function Site({ tela, inicial: q, dados }: { tela: string; inicia
       {screen === 'parceiro' && <Parceiro v={v} />}
       {screen === 'contato' && <Contato v={v} />}
       <Rodape v={v} />
+      {s.aberta && atual && <Visor v={v} />}
     </div>
   );
 }

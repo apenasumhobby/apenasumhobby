@@ -13,27 +13,21 @@ export default function Galeria({ v }: { v: V }) {
           </em>
         </h1>
         <p style={st("font-size:19px")}>
-          {"Filtre pela oficina ou pela data, toque numa foto e, se for você, marque."}
+          {"Filtre pela oficina ou pelo período e toque numa foto para ampliar."}
         </p>
-        <div className="row">
-          <strong style={st("min-width:72px")}>
-            {"Oficina"}
-          </strong>
-          {(v.filtroOficinas ?? []).map((o: any, i0: number) => (<Fragment key={i0}>
-            <button className={`btn sm ${o.cls}`} onClick={o.go}>
-              {o.label}
-            </button>
-          </Fragment>))}
-        </div>
-        <div className="row">
-          <strong style={st("min-width:72px")}>
-            {"Data"}
-          </strong>
-          {(v.filtroDatas ?? []).map((d: any, i0: number) => (<Fragment key={i0}>
-            <button className={`btn sm ${d.cls}`} onClick={d.go}>
-              {d.label}
-            </button>
-          </Fragment>))}
+        <div className="filtros">
+          <label>Oficina
+            <select value={v.fOfi} onChange={v.mudaOfi}>
+              <option value="todas">Todas</option>
+              {v.opcoesOficina.map((o: any) => <option key={o.id} value={o.id}>{o.label}</option>)}
+            </select>
+          </label>
+          <label>De
+            <input type="date" value={v.fDe} max={v.fAte || undefined} onChange={v.mudaDe} />
+          </label>
+          <label>Até
+            <input type="date" value={v.fAte} min={v.fDe || undefined} onChange={v.mudaAte} />
+          </label>
         </div>
         <div className="row between">
           <span aria-live="polite">
@@ -50,7 +44,7 @@ export default function Galeria({ v }: { v: V }) {
         <div style={st("max-width:1160px;margin:0 auto")}>
           {v.vazio ? (<>
             <p style={st("text-align:center;padding:60px 0;font:italic 30px 'Instrument Serif',serif")}>
-              {"Nada nessa combinação. Troque a oficina ou a data."}
+              {"Nada nessa combinação. Troque a oficina ou o período."}
             </p>
           </>) : null}
           <div className="painel">
@@ -68,7 +62,7 @@ export default function Galeria({ v }: { v: V }) {
             {(v.fotos ?? []).map((f: any, i0: number) => (<Fragment key={i0}>
               <button className={`peca ${f.mold} ${f.giro}`} onClick={f.abrir} aria-label={`Ampliar foto: ${f.leg}, ${f.oficina}, ${f.data}`}>
                 <span className={`area ${f.cor} ${f.asp}`}>
-                  <img src={f.src} alt="" />
+                  <img src={f.src} alt="" loading="lazy" />
                 </span>
                 <span className="lbl">
                   <b>
@@ -82,13 +76,15 @@ export default function Galeria({ v }: { v: V }) {
             </Fragment>))}
             <div className="peca r2" style={st("cursor:default;background:#E5A1E5;padding:24px 18px")}>
               <em style={st("font-size:28px;line-height:1.1;display:block")}>
-                {"é você aí? marque e leve para os stories."}
+                {"meu tempo, meu hobby."}
               </em>
             </div>
           </div>
-          <p style={st("color:#E9D9C9;font-size:13px;text-align:center")}>
-            {"Protótipo: oficinas, datas e desenhos são exemplos no lugar das fotos reais."}
-          </p>
+          {v.temFotos ? null : (
+            <p style={st("color:#E9D9C9;font-size:13px;text-align:center")}>
+              {"Os desenhos são exemplos até as fotos serem publicadas."}
+            </p>
+          )}
         </div>
       </div>
     </>

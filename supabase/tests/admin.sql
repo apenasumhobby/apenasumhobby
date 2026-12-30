@@ -24,3 +24,16 @@ select salvar_convidadas(:'cup', array['A@ex.com','a@ex.com'], false);
 select pg_temp.ok((select restrito from cupons where id = :'cup') and (select count(*) from cupom_convidadas where cupom_id = :'cup') = 1, 'lista salva');
 select pg_temp.erro(format('select salvar_convidadas(%L, %L, false)', :'cup', '{}'), 'lista_vazia');
 select 'PAINEL OK';
+
+-- Galeria: só a equipe publica; o público vê só o publicado.
+insert into fotos_galeria (caminho, publicada) values ('a.jpg', true), ('b.jpg', false);
+set role anon;
+select pg_temp.como(null);
+select pg_temp.ok((select count(*) from fotos_galeria) = 1, 'público vê só publicada');
+select pg_temp.erro($$insert into fotos_galeria (caminho) values ('x.jpg')$$, 'permission denied');
+reset role;
+set role authenticated;
+select pg_temp.como(:'u1');
+select pg_temp.erro($$insert into fotos_galeria (caminho) values ('x.jpg')$$, 'row-level security');
+reset role;
+select 'GALERIA OK';

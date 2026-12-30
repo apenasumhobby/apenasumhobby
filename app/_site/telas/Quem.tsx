@@ -109,19 +109,19 @@ export default function Quem({ v }: { v: V }) {
           <div className="ano-nums">
             <div>
               <b>
-                {"[nº]"}
+                {"25"}
               </b>
               {"oficinas realizadas"}
             </div>
             <div>
               <b>
-                {"[nº]"}
+                {"150"}
               </b>
               {"mulheres no clube"}
             </div>
             <div>
               <b>
-                {"[nº]"}
+                {"15"}
               </b>
               {"parceiros"}
             </div>

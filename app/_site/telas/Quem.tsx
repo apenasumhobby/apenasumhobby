@@ -137,12 +137,12 @@ export default function Quem({ v }: { v: V }) {
         </h2>
         <div className="fund">
           <article className="lil">
-            <div className="foto">
-              <img src="/img/36f5071cc89ec18c7b75539d967b2cfd.png" alt="Espaço para a foto da fundadora 1" />
+            <div className="foto real">
+              <img src="/img/fundadora-acsa.jpg" alt="Acsa Leão" />
             </div>
             <div className="txt">
               <h3>
-                {"[Nome da fundadora 1]"}
+                {"Acsa Leão"}
               </h3>
               <strong>
                 {"[Papel no Apenas um Hobby]"}
@@ -156,12 +156,12 @@ export default function Quem({ v }: { v: V }) {
             </div>
           </article>
           <article className="blu">
-            <div className="foto">
-              <img src="/img/209c0c0a93a939b29bec85c5604f2b4b.png" alt="Espaço para a foto da fundadora 2" />
+            <div className="foto real">
+              <img src="/img/fundadora-gabriel.jpg" alt="Gabriel Siqueira" />
             </div>
             <div className="txt">
               <h3>
-                {"[Nome da fundadora 2]"}
+                {"Gabriel Siqueira"}
               </h3>
               <strong>
                 {"[Papel no Apenas um Hobby]"}

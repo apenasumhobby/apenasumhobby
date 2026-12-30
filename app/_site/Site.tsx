@@ -84,7 +84,7 @@ export default function Site({ tela, inicial: q, dados }: { tela: string; inicia
   const volta = aprovadas.some((i) => i.oficina_id !== vb?.id);
   const diasFaltam = vb ? Math.max(Math.round((+meioDia(vb.data) - +meioDia(dados.hoje)) / 86400000), 0) : 0;
   const quandoVb = vb ? `${DIAS_SEMANA[meioDia(vb.data).getDay()]}, ${ddmm(vb.data)}` : 'Data a definir';
-  const imgVb = '/img/89e8892c2e3a97e8ced99b923cf434b4.jpg';
+  const imgVb = vb?.banner || '/img/89e8892c2e3a97e8ced99b923cf434b4.jpg';
   const preco = (c: number) => 'R$ ' + (c / 100).toLocaleString('pt-BR', { minimumFractionDigits: c % 100 ? 2 : 0 });
   const reais = (c: number) => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
@@ -160,8 +160,8 @@ export default function Site({ tela, inicial: q, dados }: { tela: string; inicia
     desc: [quandoVb, ondeVb].filter(Boolean).join(' · '),
     turnos: turnosVb.map((t, i) => ({ titulo: `${t.periodo} · ${t.horario}`, cor: i ? 'lil' : 'blu', vagas: `${t.livres} de ${t.vagas} vagas livres`, bar: barra(Math.round((t.vagas - t.livres) / t.vagas * 100), i ? '#E5A1E5' : '#B8AA37') })),
     preco: preco(vb.preco_novo), precoNota: preco(vb.preco_volta) + ' para quem já participou', botao: 'Ver a oficina', abrir: go('oficina') };
-  const outra = (o: any) => ({ data: o.data, nome: o.nome, ano: o.data.slice(0, 4), img: arte(o.arte), fit: 'desenho', alt: 'Destaque da oficina ' + o.nome, selo: 'Inscrições em breve', desc: [ddmm(o.data) + ' · ' + MESES[+o.data.slice(5, 7) - 1], o.local].filter(Boolean).join(' · '), turnos: [], preco: 'Em breve', precoNota: 'Valor a definir', botao: 'Ver no calendário', abrir: abrirCal('mes') });
-  const depoisDe = dados.oficinas.slice(1, 3).map((o) => ({ data: o.data, nome: o.titulo, local: o.local, arte: corArte(o.titulo)[1] }));
+  const outra = (o: any) => ({ data: o.data, nome: o.nome, ano: o.data.slice(0, 4), img: o.banner || arte(o.arte), fit: o.banner ? 'cheia' : 'desenho', alt: 'Destaque da oficina ' + o.nome, selo: 'Inscrições em breve', desc: [ddmm(o.data) + ' · ' + MESES[+o.data.slice(5, 7) - 1], o.local].filter(Boolean).join(' · '), turnos: [], preco: 'Em breve', precoNota: 'Valor a definir', botao: 'Ver no calendário', abrir: abrirCal('mes') });
+  const depoisDe = dados.oficinas.slice(1, 3).map((o) => ({ data: o.data, nome: o.titulo, local: o.local, banner: o.banner, arte: corArte(o.titulo)[1] }));
   const exemplosOfi = [{ data: '2027-02-06', nome: 'Bordado (exemplo)', arte: '6dc64826e5f0ebef47450678637d20d8' }, { data: '2027-03-06', nome: 'Fotografia (exemplo)', arte: 'cdbc39c96278367da9296436c547077d' }];
   const proximas = (destaque ? [destaque] : []).concat((depoisDe as any[]).concat(exemplosOfi).slice(0, 2).map(outra) as any[]);
   const rolar = (dir: number) => (e: any) => { const r = e.currentTarget.closest('.proxwrap').querySelector('.proxrol'); r.scrollBy({ left: dir * (r.firstElementChild.offsetWidth + 18), behavior: 'smooth' }); };
@@ -205,7 +205,7 @@ export default function Site({ tela, inicial: q, dados }: { tela: string; inicia
 
   // ---------- início de quem é do clube ----------
   const eventos = [
-    { cor: 'bro', selo: 'Inscrições abertas', titulo: vb?.titulo ?? 'Próxima oficina', quando: quandoVb, info: ['Manhã ou tarde', ondeVb].filter(Boolean).join(' · '), img: arte('b4023b6435b3975e9a4d1f28fd7bb5a8'), botao: ativa ? 'Ver minha inscrição' : 'Quero participar', acao: ativa ? go('perfil', { aba: 'insc' }) : go('oficina') },
+    { cor: 'bro', selo: 'Inscrições abertas', titulo: vb?.titulo ?? 'Próxima oficina', quando: quandoVb, info: ['Manhã ou tarde', ondeVb].filter(Boolean).join(' · '), img: vb?.banner || arte('b4023b6435b3975e9a4d1f28fd7bb5a8'), cls: vb?.banner ? 'banner-ofi' : 'cre', botao: ativa ? 'Ver minha inscrição' : 'Quero participar', acao: ativa ? go('perfil', { aba: 'insc' }) : go('oficina') },
     { cor: 'oli', selo: 'Em breve · exemplo', titulo: 'Bordado livre', quando: 'Data a definir', info: 'Oficina de exemplo', img: arte('6dc64826e5f0ebef47450678637d20d8'), botao: s.convite ? 'Aviso ativado ✓' : 'Quero ser avisada', acao: () => avisar() },
     { cor: 'azu', selo: 'Em breve · exemplo', titulo: 'Fotografia afetiva', quando: 'Data a definir', info: 'Oficina de exemplo', img: arte('cdbc39c96278367da9296436c547077d'), botao: s.convite ? 'Aviso ativado ✓' : 'Quero ser avisada', acao: () => avisar() },
   ];

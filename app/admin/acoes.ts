@@ -117,16 +117,29 @@ export async function salvarOficina(_: { msg: string }, f: FormData): Promise<{ 
     if (!t(`inicio_${i}`) || !t(`fim_${i}`) || !t(`vagas_${i}`)) return { msg: `Turno ${i + 1}: preencha início, fim e vagas.` };
     turnos.push({ id: t(`turno_${i}`), inicio: t(`inicio_${i}`), fim: t(`fim_${i}`), vagas: Number(t(`vagas_${i}`)), vagas_fora: Number(t(`fora_${i}`) || 0) });
   }
-  const { error } = await (await supabase()).rpc('salvar_oficina', {
+  const db = await supabase();
+  const novo = t('banner');
+  const { data: id, error } = await db.rpc('salvar_oficina', {
     p: {
       id: t('id'), titulo: t('titulo'), descricao: t('descricao'), data: t('data') || null, local: t('local'),
       inclui: t('inclui').split(/\r?\n/), preco_novo: centavos('preco_novo'), preco_volta: centavos('preco_volta'),
       link_novo: t('link_novo'), link_volta: t('link_volta'), publicada: f.get('publicada') === 'on', turnos,
     },
   });
-  if (error) return { msg: Object.entries(ERROS_OFICINA).find(([k]) => error.message.includes(k))?.[1] ?? 'Não foi possível salvar. Confira os campos.' };
+  if (error) {
+    if (novo) await db.storage.from('banners').remove([novo]);
+    return { msg: Object.entries(ERROS_OFICINA).find(([k]) => error.message.includes(k))?.[1] ?? 'Não foi possível salvar. Confira os campos.' };
+  }
+  let aviso = t('id') ? 'Oficina atualizada.' : 'Oficina criada.';
+  if (novo || f.get('remover_banner') === 'on') {
+    const antes = (await db.from('oficinas').select('banner').eq('id', id).single()).data?.banner;
+    const r = await db.from('oficinas').update({ banner: novo || null }).eq('id', id);
+    if (r.error) aviso += ' Mas o banner não foi salvo: edite a oficina e tente de novo.';
+    if (r.error && novo) await db.storage.from('banners').remove([novo]);
+    if (!r.error && antes) await db.storage.from('banners').remove([antes]);
+  }
   revalidatePath('/', 'layout');
-  return redirect(`/admin/oficinas?msg=${encodeURIComponent(t('id') ? 'Oficina atualizada.' : 'Oficina criada.')}`);
+  return redirect(`/admin/oficinas?msg=${encodeURIComponent(aviso)}`);
 }
 
 export async function salvarFoto(f: FormData) {

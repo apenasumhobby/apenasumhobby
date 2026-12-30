@@ -83,7 +83,7 @@ export default function Clube_({ v }: { v: V }) {
                       {b.botao}
                     </button>
                   </div>
-                  <img className="cre" src={b.img} alt="" />
+                  <img className={b.cls ?? 'cre'} src={b.img} alt="" />
                 </div>
               </Fragment>))}
               <button className="seta2" style={st("left:10px")} onClick={v.slideAntes} aria-label="Evento anterior">

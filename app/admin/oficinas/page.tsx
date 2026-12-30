@@ -16,7 +16,7 @@ export default async function Oficinas({ searchParams }: { searchParams: Promise
     <>
       <div className="row between"><h1>Oficinas</h1><Link className="btn" href="/admin/oficinas?nova=1">Nova oficina</Link></div>
       {msg && <p role="status"><strong>{msg}</strong></p>}
-      {(atual || nova) && <FormOficina key={atual?.id ?? 'nova'} o={atual} encerrada={!!atual && atual.data < hoje} inscricoes={inscricoes} />}
+      {(atual || nova) && <FormOficina key={atual?.id ?? 'nova'} o={atual} encerrada={!!atual && atual.data < hoje} inscricoes={inscricoes} bannerUrl={atual?.banner ? db.storage.from('banners').getPublicUrl(atual.banner).data.publicUrl : ''} />}
       <p className="note">{data?.length ?? 0} {data?.length === 1 ? 'oficina' : 'oficinas'}</p>
       <div className="card" style={{ gap: 0 }}>
         {((data ?? []) as any[]).map((o) => {

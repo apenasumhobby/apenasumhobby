@@ -1,18 +1,9 @@
 'use client';
 import { createBrowserClient } from '@supabase/ssr';
+import { reduzir } from '@/lib/imagem';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import EscolhaOficina, { type Of } from './EscolhaOficina';
-
-// Reduz a foto no próprio aparelho: fica leve e sai sem os dados de localização da câmera.
-async function reduzir(arquivo: File): Promise<Blob> {
-  const img = await createImageBitmap(arquivo, { imageOrientation: 'from-image' });
-  const k = Math.min(1, 1600 / Math.max(img.width, img.height));
-  const tela = document.createElement('canvas');
-  tela.width = Math.round(img.width * k); tela.height = Math.round(img.height * k);
-  tela.getContext('2d')!.drawImage(img, 0, 0, tela.width, tela.height);
-  return new Promise((ok, falha) => tela.toBlob((b) => (b ? ok(b) : falha(new Error('foto'))), 'image/jpeg', 0.85));
-}
 
 export default function Enviar({ oficinas }: { oficinas: Of[] }) {
   const router = useRouter();

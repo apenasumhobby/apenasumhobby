@@ -1,7 +1,7 @@
 import { sessao } from '@/lib/supabase';
 
 export type Turno = { turno_id: string; inicio: string; fim: string; vagas: number; ocupadas: number };
-export type Oficina = { id: string; titulo: string; data: string; local: string; descricao: string; inclui: string[]; preco_novo: number; preco_volta: number; turnos: Turno[] };
+export type Oficina = { id: string; titulo: string; data: string; local: string; descricao: string; inclui: string[]; preco_novo: number; preco_volta: number; banner: string; turnos: Turno[] };
 export type Inscricao = { id: string; status: string; presenca: boolean | null; valor: number; oficina_id: string; titulo: string; data: string; inicio: string; fim: string; local: string };
 
 export type Dados = {
@@ -27,7 +27,7 @@ export async function carregar(): Promise<Dados> {
     db.rpc('depoimentos_publicos'),
     db.from('fotos_galeria').select('ordem, legenda, oficina, data, caminho').eq('publicada', true).order('data', { ascending: false, nullsFirst: false }).limit(120),
   ]);
-  const oficinas: Oficina[] = (ofis.data ?? []).map((o) => ({ ...o, turnos: ((turnos.data ?? []) as (Turno & { oficina_id: string })[]).filter((t) => t.oficina_id === o.id) }));
+  const oficinas: Oficina[] = (ofis.data ?? []).map((o) => ({ ...o, banner: o.banner ? db.storage.from('banners').getPublicUrl(o.banner).data.publicUrl : '', turnos: ((turnos.data ?? []) as (Turno & { oficina_id: string })[]).filter((t) => t.oficina_id === o.id) }));
   const base: Dados = {
     hoje, usuaria: null, admin, oficinas, inscricoes: [], credito: 0, meuDep: null, quemVai: [],
     fotos: (gal.data ?? []).map((f) => ({ ordem: f.ordem, legenda: f.legenda, oficina: f.oficina, data: f.data ?? '', src: db.storage.from('galeria').getPublicUrl(f.caminho).data.publicUrl })),

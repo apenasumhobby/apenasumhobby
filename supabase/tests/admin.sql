@@ -37,3 +37,11 @@ select pg_temp.como(:'u1');
 select pg_temp.erro($$insert into fotos_galeria (caminho) values ('x.jpg')$$, 'row-level security');
 reset role;
 select 'GALERIA OK';
+
+-- Banner: só a equipe troca.
+set role authenticated;
+select pg_temp.como(:'u1');
+update oficinas set banner = 'x.jpg';
+reset role;
+select pg_temp.ok((select count(*) from oficinas where banner is not null) = 0, 'participante não troca banner');
+select 'BANNER OK';
